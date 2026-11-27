@@ -1,0 +1,1 @@
+{"name": "Painel Faz Carne", "short_name": "Faz Carne", "start_url": "./", "display": "standalone", "background_color": "#09100c", "theme_color": "#09100c", "icons": [{"src": "icone.png", "sizes": "512x512", "type": "image/png"}]}
