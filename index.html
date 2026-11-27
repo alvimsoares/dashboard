@@ -24,7 +24,7 @@
 }
 *{box-sizing:border-box}
 html,body{background:var(--ground);color:var(--fg)}
-body{font-family:var(--font-body);font-size:14px;line-height:1.45;min-height:100vh;
+body{margin:0;font-family:var(--font-body);font-size:14px;line-height:1.45;min-height:100vh;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
 .bgimg{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(6,11,8,.62) 0%,rgba(6,11,8,.84) 45%,rgba(6,11,8,.92) 100%),url("fundo.jpg") center 35%/cover no-repeat}
 header.top,.wrap{position:relative;z-index:1}
@@ -50,14 +50,20 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;margin-in
 .filters{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:end}
 .fld{display:flex;flex-direction:column;gap:2px}
 .fld label{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-select{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:180px;max-width:100%}
+select{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%;text-overflow:ellipsis}
+#f-prod{width:250px} #f-faz{width:280px}
 .btn{background:transparent;border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;color:var(--muted)}
 .btn:hover{color:var(--fg);border-color:var(--muted)}
-nav.tabs{max-width:1320px;margin:8px auto 0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
-nav.tabs a{flex:none;padding:9px 14px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;font-weight:500;font-size:13.5px;white-space:nowrap}
+nav.tabs{max-width:1320px;margin:8px auto 0;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent)}
+nav.tabs.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent)}
+nav.tabs.more-l:not(.more-r){-webkit-mask-image:linear-gradient(90deg,transparent,#000 48px);mask-image:linear-gradient(90deg,transparent,#000 48px)}
+nav.tabs a{flex:none;padding:9px 12px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;font-weight:500;font-size:13.5px;white-space:nowrap}
 nav.tabs a:hover{color:var(--fg)}
 nav.tabs a[aria-current="page"]{color:var(--fg);border-bottom-color:var(--lime)}
-nav.tabs .count{display:inline-block;margin-left:6px;font-size:11px;padding:1px 6px;border-radius:9px;background:rgba(240,98,98,.18);color:#ffb3b3}
+nav.tabs .count{display:inline-block;margin-left:6px;font-size:11px;padding:1px 6px;border-radius:9px;background:rgba(240,98,98,.18);color:#ffb3b3;min-width:2.4em;text-align:center;font-variant-numeric:tabular-nums}
+nav.tabs .count.zero{background:rgba(190,215,195,.10);color:var(--muted)}
 
 main{padding-top:18px;display:flex;flex-direction:column;gap:16px}
 .view{display:flex;flex-direction:column;gap:16px}
@@ -76,7 +82,7 @@ main{padding-top:18px;display:flex;flex-direction:column;gap:16px}
 /* KPIs */
 .kpis{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:460px){.kpis{grid-template-columns:1fr}}
+@media (max-width:460px){.kpis{gap:8px}.kpi{padding:10px 11px}.kpi .lbl{font-size:10px;letter-spacing:.04em}.kpi .sub{font-size:11.5px}}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0;text-decoration:none;color:inherit}
 a.kpi:hover{border-color:rgba(196,239,58,.4)}
 .kpi .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
@@ -183,9 +189,17 @@ ul.plain{margin:0;padding-left:18px;color:var(--muted)} ul.plain li{margin:4px 0
 .pw-wrap{position:relative} .pw-wrap button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);cursor:pointer;font-size:12px}
 .sess{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
 footer{margin-top:24px;color:var(--faint);font-size:12px;text-align:center}
+@media (max-width:1180px){ .filters{margin-left:0;width:100%} }
 @media (max-width:720px){
-  .brand-txt h1{font-size:19px} .logo img{height:26px}
-  .filters{margin-left:0;width:100%} select{min-width:0;width:100%} .fld{flex:1 1 140px}
+  header.top{padding-top:8px}
+  .top-row{gap:8px;position:relative}
+  .brand{gap:10px;padding-right:64px} .brand-txt h1{font-size:17px} .brand-txt small{font-size:11px} .logo{padding:4px 7px;border-radius:8px} .logo img{height:22px}
+  .filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:end}
+  .fld label{font-size:9.5px}
+  #f-prod,#f-faz{width:100%} select{padding:6px 8px;font-size:13px}
+  #f-reset{position:absolute;right:0;top:44px;padding:4px 9px;font-size:12px}
+  .sess{position:absolute;right:0;top:0} #sess-nm{display:none} .sess .btn{padding:5px 10px;font-size:12px}
+  nav.tabs{margin-top:4px} nav.tabs a{padding:9px 10px;font-size:13px}
   .kpi .val{font-size:26px}
   .hbar{grid-template-columns:minmax(0,1fr) auto} .hbar .track{grid-column:1/-1;order:3}
 }
@@ -338,7 +352,7 @@ function hbars(items,{fmt=compact,color="var(--green)",max=null}={}){
 /* ---------- gráfico de saldo ---------- */
 function saldoChart(el){
   const pts=D.fluxo.dias;if(!pts.length){el.innerHTML='<p class="muted">Sem dados de fluxo.</p>';return;}
-  const W=900,H=260,L=64,R=16,T=16,B=30;
+  const W=Math.max(320,Math.min(1200,el.clientWidth||900)),H=W<600?230:280,L=W<600?44:64,R=W<600?10:16,T=16,B=30;
   const t0=Date.parse(pts[0].d),t1=Date.parse(pts[pts.length-1].d);
   const vals=pts.map(p=>p.saldo);let lo=Math.min(0,...vals),hi=Math.max(...vals);
   const step=niceStep((hi-lo)/4);lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
@@ -357,7 +371,7 @@ function saldoChart(el){
     <defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cc35c" stop-opacity=".30"/><stop offset="1" stop-color="#3cc35c" stop-opacity="0"/></linearGradient></defs>
     ${grid}${months}<path d="${area}" fill="url(#ga)"/><path d="${path}" fill="none" stroke="#3cc35c" stroke-width="2"/>
     <circle cx="${mx}" cy="${my}" r="5" fill="#f2b632" stroke="#09100c" stroke-width="2"/>
-    <text x="${Math.min(mx+10,W-230)}" y="${Math.max(T+12,my-12)}" style="fill:#ffd27a;font-weight:600">Menor saldo: ${compact(mn.saldo)} em ${fd(mn.d)}</text>
+    <text x="${Math.max(L+4,Math.min(mx-8,W-R-(W<600?150:230)))}" y="${my-16>T+12?my-16:my+24}" style="fill:#ffd27a;font-weight:600;paint-order:stroke;stroke:#09100c;stroke-width:5px;stroke-linejoin:round">${W<600?"Mínimo":"Menor saldo"}: ${compact(mn.saldo)} em ${fd(mn.d)}</text>
     <circle cx="${x(t1)}" cy="${y(last.saldo)}" r="4" fill="#3cc35c" stroke="#09100c" stroke-width="2"/>
     <line class="hx" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="rgba(238,243,236,.35)" visibility="hidden"/>
     <rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" class="hit"/>
@@ -378,7 +392,7 @@ function weeklyBars(el,cp,cr){
   const h=D.hoje,t0=Date.parse(h);const wk=[0,1,2,3,4].map(i=>({i,ini:new Date(t0+i*7*864e5).toISOString().slice(0,10),p:0,r:0}));
   const put=(arr,k)=>arr.forEach(x=>{const dd=Math.floor((Date.parse(x.venc)-t0)/864e5);if(dd>=0&&dd<=30){wk[Math.min(4,Math.floor(dd/7))][k]+=x.v;}});
   put(cp,"p");put(cr,"r");
-  const W=900,H=220,L=64,R=10,T=14,B=34,mx=Math.max(1,...wk.flatMap(w=>[w.p,w.r]));const step=niceStep(mx/4),top=Math.ceil(mx/step)*step;
+  const W=Math.max(320,Math.min(1200,el.clientWidth||900)),H=W<600?200:230,L=W<600?44:64,R=10,T=14,B=34,mx=Math.max(1,...wk.flatMap(w=>[w.p,w.r]));const step=niceStep(mx/4),top=Math.ceil(mx/step)*step;
   const y=v=>T+(top-v)/top*(H-T-B),bw=(W-L-R)/wk.length;
   let g="";for(let v=0;v<=top+1;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(190,215,195,.10)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${compact(v).replace("R$ ","")}</text>`;
   const bar=(x,v,c,lbl)=>{const hh=Math.max(0,H-B-y(v));return `<path d="M${x},${H-B}V${H-B-hh+Math.min(4,hh)}q0,-4 4,-4h${bw*.3-8}q4,0 4,4V${H-B}Z" fill="${c}"><title>${lbl}: ${BRL.format(v)}</title></path>`;};
@@ -676,7 +690,7 @@ const ABAS={visao:"Visão geral",sieg:"SIEG x Pedidos",notas:"Notas",itens:"Iten
 const fdt=iso=>iso?new Date(iso).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
 function vUsuarios(){
   if(!AUTH.admin)return `<div class="panel empty">Esta aba é só para administradores.</div>`;
-  return `<div class="intro"><div><h2>Usuários e acessos</h2><p>Para incluir um gerente, use Authentication → Users → Invite user no Supabase: ele recebe um e-mail e cria a própria senha. Aqui o senhor vê quem tem acesso, desativa alguém e acompanha quem entrou e quando.</p></div></div>
+  return `<div class="intro"><div><h2>Usuários e acessos</h2><p>Os gerentes criam a própria conta pelo botão “Primeiro acesso? Criar conta” na tela de entrada. Aqui o senhor vê quem tem acesso, desativa alguém e acompanha quem entrou e quando.</p></div></div>
   <section class="panel"><div class="panel-h"><div><h3>Usuários</h3><p id="u-sub">Carregando…</p></div></div><div id="t-usr"></div></section>
   <section class="panel"><div class="panel-h"><div><h3>Histórico de acessos</h3><p>Últimos 1.000 registros: entradas, abas abertas e saídas.</p></div></div><div id="t-ses"></div></section>`;
 }
@@ -715,6 +729,10 @@ function logActivity(ev="aba"){
   SB.from("acessos").insert({evento:ev,aba:S.view,aparelho:aparelho()}).then(()=>{},()=>{});
 }
 function initAuth(){}
+function tabsFade(){const t=$("#tabs");if(!t)return;t.classList.toggle("more-l",t.scrollLeft>4);t.classList.toggle("more-r",t.scrollLeft+t.clientWidth<t.scrollWidth-4);}
+function tabsKeepVisible(){const t=$("#tabs"),a=t&&t.querySelector("a[aria-current]");if(!a)return;
+  const l=a.offsetLeft-t.offsetLeft,r=l+a.offsetWidth;if(l<t.scrollLeft+24)t.scrollLeft=Math.max(0,l-24);else if(r>t.scrollLeft+t.clientWidth-24)t.scrollLeft=r-t.clientWidth+24;setTimeout(tabsFade,350);}
+addEventListener("resize",tabsFade);let RZ_W=innerWidth,RZ_T;addEventListener("resize",()=>{clearTimeout(RZ_T);RZ_T=setTimeout(()=>{if(Math.abs(innerWidth-RZ_W)>80&&typeof render==="function"&&typeof D!=="undefined"&&D){RZ_W=innerWidth;render();}},250);});document.addEventListener("DOMContentLoaded",()=>{const t=$("#tabs");t&&t.addEventListener("scroll",tabsFade,{passive:true});tabsFade();});
 const TIPOS={sieg:"Notas Cofre SIEG",pedidos_rel:"Relação de pedidos",pedidos_rel_pendentes:"Relação de pedidos pendentes",pedidos_itens:"Pedidos de compra (itens)",itens_comprados:"Itens comprados",contas_pagar:"Contas a pagar",contas_receber:"Contas a receber",fluxo_resumo:"Fluxo de caixa (resumo)",fluxo_detalhe:"Fluxo de caixa (lançamentos)",cotacoes:"Cotações em aberto"};
 
 /* ---------- roteamento ---------- */
@@ -722,8 +740,9 @@ const VIEWS={visao:[vVisao,after_visao],sieg:[vSieg,after_sieg],notas:[vNotas,af
 function render(){
   const v=VIEWS[S.view]?S.view:"visao";
   $$("#tabs a").forEach(a=>{if(a.getAttribute("href")!=="#"+v)a.removeAttribute("aria-current");else a.setAttribute("aria-current","page");});
+  tabsKeepVisible();
   DR=[];$("#main").innerHTML=`<div class="view">${VIEWS[v][0]()}</div>`;VIEWS[v][1]();
-  const nf=F(D.sieg).filter(x=>x.cls!=="lancada").length;const bd=$("#tabs .count");if(bd){bd.textContent=nf;bd.hidden=!nf;}
+  const nf=F(D.sieg).filter(x=>x.cls!=="lancada").length;const bd=$("#tabs .count");if(bd){bd.textContent=nf;bd.classList.toggle("zero",!nf);}
   if(PENDING){const d=PENDING;PENDING=null;if(d.view===v)setTimeout(()=>runDrill(d),30);}
 }
 function route(){S.view=(location.hash||"#visao").slice(1);render();logActivity();if(AUTH.room)AUTH.room.presence({aba:S.view}).catch(()=>{});}
