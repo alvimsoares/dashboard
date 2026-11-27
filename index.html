@@ -199,6 +199,7 @@ footer{margin-top:24px;color:var(--faint);font-size:12px;text-align:center}
     <h1>Painel Financeiro e de Compras</h1>
     <p id="lg-sub">Acesso restrito aos gerentes do Grupo Alvim Soares.</p>
     <div id="lg-login">
+      <label for="lg-nome" id="lg-nome-l" hidden style="margin-bottom:12px">Seu nome<input type="text" id="lg-nome" autocomplete="name"></label>
       <label for="lg-email">E-mail<input type="email" id="lg-email" name="email" autocomplete="username" inputmode="email"></label>
       <label for="lg-pw" style="margin-top:12px">Senha<span class="pw-wrap"><input type="password" id="lg-pw" name="password" autocomplete="current-password"><button type="button" class="show">mostrar</button></span></label>
     </div>
@@ -209,6 +210,7 @@ footer{margin-top:24px;color:var(--faint);font-size:12px;text-align:center}
     <button class="go" type="submit" id="lg-btn">Entrar</button>
     <div class="lg-err" id="lg-err" role="alert"></div>
     <button type="button" class="btn" id="lg-forgot">Esqueci minha senha</button>
+    <button type="button" class="btn" id="lg-signup">Primeiro acesso? Criar conta</button>
   </form>
 </div>
 <div class="bgimg" aria-hidden="true"></div>
@@ -730,10 +732,15 @@ function save(){try{localStorage.setItem("fc-filtros",JSON.stringify({prod:S.pro
 /* ---------- login (Supabase) ---------- */
 const SB=supabase.createClient(window.PAINEL_CONFIG.url,window.PAINEL_CONFIG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const CACHE="painel-dados-v1";
+let LG_MODE="login";
 function loginMode(mode){
-  const nw=mode==="nova";$("#lg-login").hidden=nw;$("#lg-new").hidden=!nw;$("#lg-forgot").hidden=nw;
-  $("#lg-btn").textContent=nw?"Salvar senha e entrar":"Entrar";
-  $("#lg-sub").textContent=nw?"Crie a sua senha de acesso.":"Acesso restrito aos gerentes do Grupo Alvim Soares.";
+  LG_MODE=mode;const nw=mode==="nova",cad=mode==="cadastro";
+  $("#lg-login").hidden=nw;$("#lg-new").hidden=!(nw||cad);$("#lg-forgot").hidden=nw||cad;$("#lg-nome-l").hidden=!cad;
+  $("#lg-pw").closest("label").hidden=cad;$("#lg-signup").hidden=nw;
+  $("#lg-signup").textContent=cad?"Já tenho conta: entrar":"Primeiro acesso? Criar conta";
+  $("#lg-btn").textContent=nw?"Salvar senha e entrar":cad?"Criar conta e entrar":"Entrar";
+  $("#lg-sub").textContent=nw?"Crie a sua senha de acesso.":cad?"Cadastre-se com o seu e-mail e escolha uma senha.":"Acesso restrito aos gerentes do Grupo Alvim Soares.";
+  $("#lg-err").textContent="";
 }
 function askLogin(mode){
   return new Promise(res=>{
@@ -742,15 +749,22 @@ function askLogin(mode){
     $("#lg-forgot").onclick=async()=>{const em=$("#lg-email").value.trim();if(!em){err.textContent="Digite o seu e-mail acima e toque de novo em Esqueci minha senha.";return;}
       const {error}=await SB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
       err.style.color="var(--green)";err.textContent=error?"":"Se o e-mail estiver cadastrado, você vai receber um link para criar nova senha.";if(error){err.style.color="";err.textContent="Não foi possível enviar agora. Tente de novo.";}};
+    $("#lg-signup").onclick=()=>loginMode(LG_MODE==="cadastro"?"login":"cadastro");
     $("#lg-form").onsubmit=async ev=>{ev.preventDefault();err.style.color="";err.textContent="";btn.disabled=true;
       try{
-        if(!$("#lg-new").hidden){const a=$("#lg-np").value,b=$("#lg-np2").value;
+        if(LG_MODE==="cadastro"){const nome=$("#lg-nome").value.trim(),em=$("#lg-email").value.trim(),a=$("#lg-np").value,b=$("#lg-np2").value;
+          if(!nome)throw "Digite o seu nome.";if(!em)throw "Digite o seu e-mail.";
+          if(a.length<8)throw "A senha precisa ter pelo menos 8 caracteres.";if(a!==b)throw "As duas senhas não são iguais.";
+          const {data,error}=await SB.auth.signUp({email:em,password:a,options:{data:{nome},emailRedirectTo:location.origin+location.pathname}});
+          if(error)throw (/already|registered|exists/i.test(error.message||"")?"Este e-mail já tem conta. Use Entrar ou Esqueci minha senha.":/password/i.test(error.message||"")?"Senha fraca. Use pelo menos 8 caracteres, com letras e números.":"Não foi possível criar a conta. Verifique a internet.");
+          if(!data.session){btn.disabled=false;loginMode("login");$("#lg-email").value=em;err.style.color="var(--green)";err.textContent="Conta criada. Confirme pelo link enviado ao seu e-mail e depois entre aqui.";return;}}
+        else if(LG_MODE==="nova"){const a=$("#lg-np").value,b=$("#lg-np2").value;
           if(a.length<8)throw "A senha precisa ter pelo menos 8 caracteres.";if(a!==b)throw "As duas senhas não são iguais.";
           const {error}=await SB.auth.updateUser({password:a});if(error)throw "Não foi possível salvar a senha. Peça um novo convite.";
           history.replaceState(null,"",location.pathname);}
         else{const {error}=await SB.auth.signInWithPassword({email:$("#lg-email").value.trim(),password:$("#lg-pw").value});if(error)throw (error.status===400||/invalid/i.test(error.message||"")?"E-mail ou senha incorretos.":"Não foi possível conectar. Verifique a internet.");}
         Lg.hidden=true;$("#lg-pw").value="";res(true);
-      }catch(e){err.textContent=typeof e==="string"?e:"Não foi possível entrar. Verifique a internet.";btn.disabled=false;loginMode($("#lg-new").hidden?"login":"nova");}
+      }catch(e){err.textContent=typeof e==="string"?e:"Não foi possível entrar. Verifique a internet.";btn.disabled=false;}
     };
   });
 }
